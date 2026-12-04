@@ -1,0 +1,625 @@
+databaseChangeLog:
+  - changeSet:
+      id: 100-1
+      author: Alizamin-Guliyev
+      context: dev
+      changes:
+        - insert:
+            tableName: departments
+            columns:
+              - column:
+                  name: name
+                  value: "IT"
+              - column:
+                  name: location
+                  value: "Baku"
+              - column:
+                  name: phone
+                  value: "+994121111111"
+        - insert:
+            tableName: departments
+            columns:
+              - column:
+                  name: name
+                  value: "HR"
+              - column:
+                  name: location
+                  value: "Baku"
+              - column:
+                  name: phone
+                  value: "+994122222222"
+        - insert:
+            tableName: departments
+            columns:
+              - column:
+                  name: name
+                  value: "Finance"
+              - column:
+                  name: location
+                  value: "Ganja"
+              - column:
+                  name: phone
+                  value: "+994223333333"
+      # insert-in avtomatik rollback-i yoxdur, ona görə əl ilə yazılır
+      rollback:
+        - delete:
+            tableName: departments
+            where: "name IN ('IT', 'HR', 'Finance')"
+
+  - changeSet:
+      id: 100-2
+      author: Alizamin-Guliyev
+      context: dev
+      changes:
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Ali"
+              - column:
+                  name: surname
+                  value: "Mammadov"
+              - column:
+                  name: salary
+                  valueNumeric: 2500
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Leyla"
+              - column:
+                  name: surname
+                  value: "Aliyeva"
+              - column:
+                  name: salary
+                  valueNumeric: 3200
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Murad"
+              - column:
+                  name: surname
+                  value: "Huseynov"
+              - column:
+                  name: salary
+                  valueNumeric: 2800
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Nigar"
+              - column:
+                  name: surname
+                  value: "Quliyeva"
+              - column:
+                  name: salary
+                  valueNumeric: 4100
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'IT')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Tural"
+              - column:
+                  name: surname
+                  value: "Ismayilov"
+              - column:
+                  name: salary
+                  valueNumeric: 1800
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'HR')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Aysel"
+              - column:
+                  name: surname
+                  value: "Kazimova"
+              - column:
+                  name: salary
+                  valueNumeric: 2100
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'HR')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Rashad"
+              - column:
+                  name: surname
+                  value: "Babayev"
+              - column:
+                  name: salary
+                  valueNumeric: 1950
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'HR')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Gunel"
+              - column:
+                  name: surname
+                  value: "Hasanova"
+              - column:
+                  name: salary
+                  valueNumeric: 3000
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'Finance')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Elvin"
+              - column:
+                  name: surname
+                  value: "Mustafayev"
+              - column:
+                  name: salary
+                  valueNumeric: 3500
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'Finance')"
+        - insert:
+            tableName: employees
+            columns:
+              - column:
+                  name: name
+                  value: "Sabina"
+              - column:
+                  name: surname
+                  value: "Rzayeva"
+              - column:
+                  name: salary
+                  valueNumeric: 2700
+              - column:
+                  name: department_id
+                  valueComputed: "(SELECT id FROM departments WHERE name = 'Finance')"
+      # insert-in avtomatik rollback-i yoxdur, ona görə əl ilə yazılır
+      rollback:
+        - delete:
+            tableName: employees
+            where: "surname IN ('Mammadov', 'Aliyeva', 'Huseynov', 'Quliyeva', 'Ismayilov', 'Kazimova', 'Babayev', 'Hasanova', 'Mustafayev', 'Rzayeva')"
+
+  - changeSet:
+      id: 100-3
+      author: Alizamin-Guliyev
+      context: dev
+      changes:
+        - insert:
+            tableName: courses
+            columns:
+              - column:
+                  name: title
+                  value: "Java Core"
+              - column:
+                  name: credit
+                  valueNumeric: 5
+              - column:
+                  name: teacher
+                  value: "Kamran Aliyev"
+              - column:
+                  name: capacity
+                  valueNumeric: 30
+        - insert:
+            tableName: courses
+            columns:
+              - column:
+                  name: title
+                  value: "Spring Boot"
+              - column:
+                  name: credit
+                  valueNumeric: 6
+              - column:
+                  name: teacher
+                  value: "Orkhan Mammadov"
+              - column:
+                  name: capacity
+                  valueNumeric: 25
+        - insert:
+            tableName: courses
+            columns:
+              - column:
+                  name: title
+                  value: "SQL and PostgreSQL"
+              - column:
+                  name: credit
+                  valueNumeric: 4
+              - column:
+                  name: teacher
+                  value: "Fidan Huseynova"
+              - column:
+                  name: capacity
+                  valueNumeric: 20
+        - insert:
+            tableName: courses
+            columns:
+              - column:
+                  name: title
+                  value: "Data Structures"
+              - column:
+                  name: credit
+                  valueNumeric: 5
+              - column:
+                  name: teacher
+                  value: "Ramin Guliyev"
+              - column:
+                  name: capacity
+                  valueNumeric: 3
+        - insert:
+            tableName: courses
+            columns:
+              - column:
+                  name: title
+                  value: "Git Basics"
+              - column:
+                  name: credit
+                  valueNumeric: 2
+              - column:
+                  name: teacher
+                  value: "Sevda Ismayilova"
+              - column:
+                  name: capacity
+                  valueNumeric: 40
+      # insert-in avtomatik rollback-i yoxdur, ona görə əl ilə yazılır
+      rollback:
+        - delete:
+            tableName: courses
+            where: "title IN ('Java Core', 'Spring Boot', 'SQL and PostgreSQL', 'Data Structures', 'Git Basics')"
+
+  - changeSet:
+      id: 100-4
+      author: Alizamin-Guliyev
+      context: dev
+      changes:
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Ayan"
+              - column:
+                  name: surname
+                  value: "Abbasov"
+              - column:
+                  name: age
+                  valueNumeric: 19
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Kenan"
+              - column:
+                  name: surname
+                  value: "Bagirov"
+              - column:
+                  name: age
+                  valueNumeric: 20
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Lale"
+              - column:
+                  name: surname
+                  value: "Cafarova"
+              - column:
+                  name: age
+                  valueNumeric: 21
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Nurlan"
+              - column:
+                  name: surname
+                  value: "Dadashov"
+              - column:
+                  name: age
+                  valueNumeric: 22
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Ulvi"
+              - column:
+                  name: surname
+                  value: "Eyvazov"
+              - column:
+                  name: age
+                  valueNumeric: 19
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Zahra"
+              - column:
+                  name: surname
+                  value: "Farzaliyeva"
+              - column:
+                  name: age
+                  valueNumeric: 20
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Samir"
+              - column:
+                  name: surname
+                  value: "Gasimov"
+              - column:
+                  name: age
+                  valueNumeric: 23
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Aynur"
+              - column:
+                  name: surname
+                  value: "Hajiyeva"
+              - column:
+                  name: age
+                  valueNumeric: 21
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Farid"
+              - column:
+                  name: surname
+                  value: "Jafarov"
+              - column:
+                  name: age
+                  valueNumeric: 24
+        - insert:
+            tableName: students
+            columns:
+              - column:
+                  name: name
+                  value: "Rena"
+              - column:
+                  name: surname
+                  value: "Karimova"
+              - column:
+                  name: age
+                  valueNumeric: 22
+      # insert-in avtomatik rollback-i yoxdur, ona görə əl ilə yazılır
+      rollback:
+        - delete:
+            tableName: students
+            where: "surname IN ('Abbasov', 'Bagirov', 'Cafarova', 'Dadashov', 'Eyvazov', 'Farzaliyeva', 'Gasimov', 'Hajiyeva', 'Jafarov', 'Karimova')"
+
+  - changeSet:
+      id: 100-5
+      author: Alizamin-Guliyev
+      context: dev
+      changes:
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: "Nizami"
+              - column:
+                  name: surname
+                  value: "Ganjavi"
+              - column:
+                  name: country
+                  value: "Azerbaijan"
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: "Fuzuli"
+              - column:
+                  name: surname
+                  value: "Muhammad"
+              - column:
+                  name: country
+                  value: "Azerbaijan"
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: "Leo"
+              - column:
+                  name: surname
+                  value: "Tolstoy"
+              - column:
+                  name: country
+                  value: "Russia"
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: "George"
+              - column:
+                  name: surname
+                  value: "Orwell"
+              - column:
+                  name: country
+                  value: "United Kingdom"
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: "Joshua"
+              - column:
+                  name: surname
+                  value: "Bloch"
+              - column:
+                  name: country
+                  value: "USA"
+      # insert-in avtomatik rollback-i yoxdur, ona görə əl ilə yazılır
+      rollback:
+        - delete:
+            tableName: authors
+            where: "surname IN ('Ganjavi', 'Muhammad', 'Tolstoy', 'Orwell', 'Bloch')"
+
+  - changeSet:
+      id: 100-6
+      author: Alizamin-Guliyev
+      context: dev
+      changes:
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "Khamsa"
+              - column:
+                  name: price
+                  valueNumeric: 25.5
+              - column:
+                  name: page_count
+                  valueNumeric: 1200
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "Leyli and Majnun"
+              - column:
+                  name: price
+                  valueNumeric: 18.0
+              - column:
+                  name: page_count
+                  valueNumeric: 350
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "War and Peace"
+              - column:
+                  name: price
+                  valueNumeric: 30.0
+              - column:
+                  name: page_count
+                  valueNumeric: 1225
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "Anna Karenina"
+              - column:
+                  name: price
+                  valueNumeric: 22.0
+              - column:
+                  name: page_count
+                  valueNumeric: 864
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "1984"
+              - column:
+                  name: price
+                  valueNumeric: 15.0
+              - column:
+                  name: page_count
+                  valueNumeric: 328
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "Animal Farm"
+              - column:
+                  name: price
+                  valueNumeric: 10.0
+              - column:
+                  name: page_count
+                  valueNumeric: 112
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "Effective Java"
+              - column:
+                  name: price
+                  valueNumeric: 45.0
+              - column:
+                  name: page_count
+                  valueNumeric: 412
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: "Java Puzzlers"
+              - column:
+                  name: price
+                  valueNumeric: 35.0
+              - column:
+                  name: page_count
+                  valueNumeric: 312
+      # insert-in avtomatik rollback-i yoxdur, ona görə əl ilə yazılır
+      rollback:
+        - delete:
+            tableName: books
+            where: "title IN ('Khamsa', 'Leyli and Majnun', 'War and Peace', 'Anna Karenina', '1984', 'Animal Farm', 'Effective Java', 'Java Puzzlers')"
+
+  # Hissə D3 (write skew) üçün tutumu 1 olan kurs
+  - changeSet:
+      id: 100-7
+      author: Alizamin-Guliyev
+      context: dev
+      changes:
+        - update:
+            tableName: courses
+            columns:
+              - column:
+                  name: capacity
+                  valueNumeric: 1
+            where: "title = 'Git Basics'"
+      rollback:
+        - update:
+            tableName: courses
+            columns:
+              - column:
+                  name: capacity
+                  valueNumeric: 40
+            where: "title = 'Git Basics'"

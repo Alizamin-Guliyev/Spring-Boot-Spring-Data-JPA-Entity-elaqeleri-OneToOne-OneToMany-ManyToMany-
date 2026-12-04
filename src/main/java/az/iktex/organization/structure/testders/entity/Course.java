@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.entity;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,10 +14,15 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.util.HashSet;
 import java.util.Set;
 
+// L2 cache: kurslar tez-tez oxunur, nadir dəyişir.
+@Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "courses")
 @Entity
 @Table(name = "courses",
         uniqueConstraints = @UniqueConstraint(name = "uk_course_title", columnNames = "title"))
@@ -38,6 +44,11 @@ public class Course {
 
     @Column(name = "teacher", nullable = false, length = 50)
     private String teacher;
+
+    // 006-add-course-capacity ilə gəlir. Bazada DEFAULT 30 var, amma Hibernate INSERT-də null göndərməsin deyə
+    // Java tərəfində də 30 ilə başlayır.
+    @Column(name = "capacity", nullable = false)
+    private Integer capacity = 30;
 
     // mappedBy = "courses": student_course cədvəlini Student idarə edir, Course inverse tərəfdir.
     // Buraya əlavə/silmə bazaya yazılmır, ona görə əlaqə həmişə Student.addCourse/removeCourse ilə dəyişdirilir.

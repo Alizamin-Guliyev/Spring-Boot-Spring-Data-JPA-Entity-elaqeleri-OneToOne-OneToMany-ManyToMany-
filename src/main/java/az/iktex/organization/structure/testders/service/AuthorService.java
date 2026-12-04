@@ -11,6 +11,7 @@ import az.iktex.organization.structure.testders.response.BookResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -25,7 +26,7 @@ public class AuthorService {
     private final AuthorMapper authorMapper;
     private final BookMapper bookMapper;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public AuthorResponse create(AuthorRequest request) {
         if (authorRepository.existsByNameAndSurname(request.name(), request.surname())) {
             throw new IllegalStateException("Author already exists: " + request.name() + " " + request.surname());
@@ -56,7 +57,7 @@ public class AuthorService {
         return bookMapper.toResponseList(bookRepository.findAllByAuthorId(authorId));
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public AuthorResponse update(Long id, AuthorRequest request) {
         Author author = findAuthor(id);
         if (authorRepository.existsByNameAndSurnameAndIdNot(request.name(), request.surname(), id)) {
@@ -66,7 +67,7 @@ public class AuthorService {
         return authorMapper.toResponse(author);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         // cascade = ALL + orphanRemoval: yalnız author_book sətirləri silinir,
         // AuthorBook-dan Book-a cascade olmadığı üçün kitablar qalır.

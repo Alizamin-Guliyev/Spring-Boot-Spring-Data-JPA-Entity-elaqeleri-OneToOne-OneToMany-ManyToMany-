@@ -14,6 +14,7 @@ import az.iktex.organization.structure.testders.response.UserResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -28,7 +29,7 @@ public class UserService {
     private final UserMapper userMapper;
     private final PassportMapper passportMapper;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public UserResponse create(UserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new IllegalStateException("Email already exists: " + request.email());
@@ -58,7 +59,7 @@ public class UserService {
         return userMapper.toResponseList(userRepository.findByPassportIsNull());
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public UserResponse update(Long id, UserRequest request) {
         User user = findUserWithPassport(id);
         if (userRepository.existsByEmailAndIdNot(request.email(), id)) {
@@ -68,12 +69,12 @@ public class UserService {
         return userMapper.toResponse(user);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         userRepository.delete(findUserWithPassport(id));
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public PassportResponse addPassport(Long userId, PassportRequest request) {
         User user = findUserWithPassport(userId);
         if (user.getPassport() != null) {
@@ -91,7 +92,7 @@ public class UserService {
         return passportMapper.toResponse(findPassportOfUser(findUserWithPassport(userId)));
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public void deletePassport(Long userId) {
         User user = findUserWithPassport(userId);
         findPassportOfUser(user);
