@@ -2,14 +2,17 @@ package az.iktex.organization.structure.testders.service;
 
 import az.iktex.organization.structure.testders.entity.Department;
 import az.iktex.organization.structure.testders.entity.Employee;
+import az.iktex.organization.structure.testders.enums.AuditStatus;
 import az.iktex.organization.structure.testders.mapper.EmployeeMapper;
 import az.iktex.organization.structure.testders.repository.DepartmentRepository;
 import az.iktex.organization.structure.testders.repository.EmployeeRepository;
 import az.iktex.organization.structure.testders.request.EmployeeRequest;
+import az.iktex.organization.structure.testders.request.TransferRequest;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -24,8 +27,10 @@ public class EmployeeService {
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
     private final EmployeeMapper employeeMapper;
+    private final SalaryService salaryService;
+    private final AuditLogService auditLogService;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public EmployeeResponse create(EmployeeRequest request) {
         Department department = findDepartment(request.departmentId());
         if (employeeRepository.existsByNameAndSurnameAndDepartmentId(
@@ -66,7 +71,7 @@ public class EmployeeService {
                 : BigDecimal.valueOf(average).setScale(2, RoundingMode.HALF_UP);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public EmployeeResponse update(Long id, EmployeeRequest request) {
         Employee employee = findEmployeeWithDepartment(id);
         if (employeeRepository.existsByNameAndSurnameAndDepartmentIdAndIdNot(
@@ -81,7 +86,28 @@ public class EmployeeService {
         return employeeMapper.toResponse(employee);
     }
 
-    @Transactional
+    // REQUIRED: yeni tranzaksiya açır (və ya mövcuduna qoşulur).
+    // SalaryService.raise da REQUIRED-dir, ona görə hər ikisi EYNİ tranzaksiyadadır:
+    // maaş limiti keçəndə departament dəyişikliyi də geri qaytarılır.
+    // AuditLogService.log isə REQUIRES_NEW-dur: audit ayrıca tranzaksiyada yazılır və rollback-dən təsirlənmir.
+    @Transactional(propagation = Propagation.REQUIRED)
+    public EmployeeResponse transfer(Long id, TransferRequest request) {
+        try {
+            Employee employee = findEmployeeWithDepartment(id);
+            Long oldDepartmentId = employee.getDepartment().getId();
+            employee.setDepartment(findDepartment(request.departmentId()));
+            salaryService.raise(employee, request.raisePercent());
+            auditLogService.log("TRANSFER", "Employee", id, AuditStatus.SUCCESS,
+                    "Department " + oldDepartmentId + " -> " + request.departmentId()
+                            + ", raise " + request.raisePercent() + "%, new salary " + employee.getSalary());
+            return employeeMapper.toResponse(employee);
+        } catch (RuntimeException ex) {
+            auditLogService.log("TRANSFER", "Employee", id, AuditStatus.FAILED, ex.getMessage());
+            throw ex;
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));

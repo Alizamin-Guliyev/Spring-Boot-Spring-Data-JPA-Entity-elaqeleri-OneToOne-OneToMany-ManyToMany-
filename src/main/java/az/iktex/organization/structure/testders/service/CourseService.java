@@ -12,6 +12,7 @@ import az.iktex.organization.structure.testders.response.StudentResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ public class CourseService {
     private final CourseMapper courseMapper;
     private final StudentMapper studentMapper;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public CourseResponse create(CourseRequest request) {
         if (courseRepository.existsByTitle(request.title())) {
             throw new IllegalStateException("Course title already exists: " + request.title());
@@ -40,6 +41,8 @@ public class CourseService {
         return courseMapper.toResponseList(courseRepository.findAll());
     }
 
+    // findById: Hibernate əvvəlcə L2 cache-ə ("courses" region) baxır, varsa SELECT getmir.
+    // JOIN FETCH olan JPQL sorğuları (məs. findByIdWithStudents) isə həmişə bazaya gedir.
     public CourseResponse getById(Long id) {
         return courseMapper.toResponse(findCourse(id));
     }
@@ -65,7 +68,7 @@ public class CourseService {
         return courseRepository.countStudentsByCourseId(courseId);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public CourseResponse update(Long id, CourseRequest request) {
         Course course = findCourse(id);
         if (courseRepository.existsByTitleAndIdNot(request.title(), id)) {
@@ -75,7 +78,17 @@ public class CourseService {
         return courseMapper.toResponse(course);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void updateCapacity(Long id, Integer capacity) {
+        if (capacity == null || capacity <= 0) {
+            throw new IllegalArgumentException("Capacity must be greater than 0");
+        }
+        if (courseRepository.updateCapacity(id, capacity) == 0) {
+            throw new EntityNotFoundException("Course not found: " + id);
+        }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         Course course = courseRepository.findByIdWithStudents(id)
                 .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));

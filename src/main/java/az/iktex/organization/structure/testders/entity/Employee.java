@@ -18,6 +18,11 @@ import org.hibernate.annotations.Check;
 
 import java.math.BigDecimal;
 
+// Employee L2 cache-də SAXLANILMIR:
+// maaş (salary) tez-tez dəyişir və Hissə D-də eyni işçinin maaşı paralel tranzaksiyalarla yazılır.
+// Cache-lənsəydi, hər yazıda region-u yeniləmək/kilidləmək lazım olardı (READ_WRITE soft-lock),
+// tez-tez dəyişən məlumatda hit az olar, xərc isə çox. Həm də isolation testlərində
+// köhnə dəyərin cache-dən gəlməsi nəticələri qarışdırardı. Ona görə hər dəfə bazadan oxunur.
 @Entity
 @Table(name = "employees")
 @Check(name = "chk_employee_salary", constraints = "salary > 0")

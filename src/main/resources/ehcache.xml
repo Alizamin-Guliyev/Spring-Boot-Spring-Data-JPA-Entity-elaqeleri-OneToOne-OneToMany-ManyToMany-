@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hibernate ikinci səviyyə cache (L2) üçün Ehcache konfiqurasiyası.
+     Hər region üçün ayrıca <cache>: heap-də ən çox 1000 element, TTL ilə vaxtı keçəndə silinir. -->
+<config xmlns="http://www.ehcache.org/v3">
+
+    <!-- Entity cache-ləri -->
+    <cache alias="departments">
+        <expiry><ttl unit="minutes">10</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <cache alias="courses">
+        <expiry><ttl unit="minutes">10</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <cache alias="authors">
+        <expiry><ttl unit="minutes">10</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <cache alias="books">
+        <expiry><ttl unit="minutes">2</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <cache alias="author-books">
+        <expiry><ttl unit="minutes">10</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <!-- Collection cache-ləri (Author.authorBooks, Book.authorBooks) -->
+    <cache alias="author-authorBooks">
+        <expiry><ttl unit="minutes">10</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <cache alias="book-authorBooks">
+        <expiry><ttl unit="minutes">2</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <!-- Query cache: sorğu nəticələri (yalnız id-lər) -->
+    <cache alias="default-query-results-region">
+        <expiry><ttl unit="minutes">10</ttl></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+    <!-- Hər cədvəlin son dəyişmə vaxtı. Query cache nəticəsinin köhnəldiyini bununla yoxlayır,
+         ona görə vaxtı keçməməlidir (expiry none). -->
+    <cache alias="default-update-timestamps-region">
+        <expiry><none/></expiry>
+        <heap unit="entries">1000</heap>
+    </cache>
+
+</config>

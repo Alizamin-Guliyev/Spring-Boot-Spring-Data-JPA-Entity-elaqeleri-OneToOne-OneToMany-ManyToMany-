@@ -1193,6 +1193,547 @@
       ]
     },
     {
+      "name": "Cache",
+      "item": [
+        {
+          "name": "Evict all cache",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cache",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cache"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reset statistics",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cache/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cache",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get course 1 (1st – SELECT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get course 1 (2nd – from cache)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get authors by country (query cache)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/authors?country=Azerbaijan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "authors"
+              ],
+              "query": [
+                {
+                  "key": "country",
+                  "value": "Azerbaijan"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bulk update course capacity",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/2/capacity?capacity=40",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "2",
+                "capacity"
+              ],
+              "query": [
+                {
+                  "key": "capacity",
+                  "value": "40"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get cache statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cache/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cache",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Evict one region",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cache/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cache",
+                "courses"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "C1 transfer – success (REQUIRED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/1/transfer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "1",
+                "transfer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentId\": 2,\n  \"raisePercent\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C1 transfer – over limit (409, rollback)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/4/transfer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "4",
+                "transfer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentId\": 2,\n  \"raisePercent\": 200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "C1 check employee 4 (department unchanged)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "4"
+              ]
+            }
+          }
+        },
+        {
+          "name": "C3 reserve seat without transaction (MANDATORY, 409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tx-demo/reserve-seat/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tx-demo",
+                "reserve-seat",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Enroll student (MANDATORY inside transaction)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/2/courses/4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "students",
+                "2",
+                "courses",
+                "4"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Isolation",
+      "item": [
+        {
+          "name": "D1 salary report – READ_COMMITTED",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/isolation/departments/1/salary-report?isolation=READ_COMMITTED&delayMs=8000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "isolation",
+                "departments",
+                "1",
+                "salary-report"
+              ],
+              "query": [
+                {
+                  "key": "isolation",
+                  "value": "READ_COMMITTED"
+                },
+                {
+                  "key": "delayMs",
+                  "value": "8000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "D1 salary report – REPEATABLE_READ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/isolation/departments/1/salary-report?isolation=REPEATABLE_READ&delayMs=8000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "isolation",
+                "departments",
+                "1",
+                "salary-report"
+              ],
+              "query": [
+                {
+                  "key": "isolation",
+                  "value": "REPEATABLE_READ"
+                },
+                {
+                  "key": "delayMs",
+                  "value": "8000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "D2 raise – READ_COMMITTED",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/isolation/employees/1/raise?amount=100&isolation=READ_COMMITTED&delayMs=8000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "isolation",
+                "employees",
+                "1",
+                "raise"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "isolation",
+                  "value": "READ_COMMITTED"
+                },
+                {
+                  "key": "delayMs",
+                  "value": "8000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "D2 raise – REPEATABLE_READ",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/isolation/employees/1/raise?amount=100&isolation=REPEATABLE_READ&delayMs=8000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "isolation",
+                "employees",
+                "1",
+                "raise"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "isolation",
+                  "value": "REPEATABLE_READ"
+                },
+                {
+                  "key": "delayMs",
+                  "value": "8000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "D2 raise – REPEATABLE_READ + retry",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/isolation/employees/1/raise?amount=100&isolation=REPEATABLE_READ&delayMs=8000&retry=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "isolation",
+                "employees",
+                "1",
+                "raise"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "isolation",
+                  "value": "REPEATABLE_READ"
+                },
+                {
+                  "key": "delayMs",
+                  "value": "8000"
+                },
+                {
+                  "key": "retry",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "D3 enroll – REPEATABLE_READ",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/isolation/courses/5/enroll/6?isolation=REPEATABLE_READ&delayMs=8000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "isolation",
+                "courses",
+                "5",
+                "enroll",
+                "6"
+              ],
+              "query": [
+                {
+                  "key": "isolation",
+                  "value": "REPEATABLE_READ"
+                },
+                {
+                  "key": "delayMs",
+                  "value": "8000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "D3 enroll – SERIALIZABLE",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/isolation/courses/5/enroll/7?isolation=SERIALIZABLE&delayMs=8000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "isolation",
+                "courses",
+                "5",
+                "enroll",
+                "7"
+              ],
+              "query": [
+                {
+                  "key": "isolation",
+                  "value": "SERIALIZABLE"
+                },
+                {
+                  "key": "delayMs",
+                  "value": "8000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "D3 count students of course 5",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/courses/5/students/count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "courses",
+                "5",
+                "students",
+                "count"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Delete (run last)",
       "item": [
         {

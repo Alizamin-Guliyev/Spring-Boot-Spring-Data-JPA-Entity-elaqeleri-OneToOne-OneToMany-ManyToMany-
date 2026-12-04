@@ -12,6 +12,7 @@ import az.iktex.organization.structure.testders.response.BookResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -27,7 +28,7 @@ public class BookService {
     private final AuthorBookRepository authorBookRepository;
     private final BookMapper bookMapper;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public BookResponse create(BookRequest request) {
         if (bookRepository.existsByTitle(request.title())) {
             throw new IllegalStateException("Book title already exists: " + request.title());
@@ -51,7 +52,7 @@ public class BookService {
         return bookMapper.toResponseList(bookRepository.findAllByPriceLessThanEqualOrderByPriceAsc(price));
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public BookResponse update(Long id, BookRequest request) {
         Book book = findBook(id);
         if (bookRepository.existsByTitleAndIdNot(request.title(), id)) {
@@ -61,12 +62,12 @@ public class BookService {
         return bookMapper.toResponse(book);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         bookRepository.delete(findBookWithAuthors(id));
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public BookResponse addAuthor(Long bookId, Long authorId) {
         Book book = findBookWithAuthors(bookId);
         Author author = authorRepository.findById(authorId)
@@ -82,7 +83,7 @@ public class BookService {
         return bookMapper.toDetailResponse(book);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public void removeAuthor(Long bookId, Long authorId) {
         int deleted = authorBookRepository.deleteByAuthorIdAndBookId(authorId, bookId);
         if (deleted == 0) {

@@ -10,6 +10,7 @@ import az.iktex.organization.structure.testders.response.StudentResponse;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -22,8 +23,9 @@ public class StudentService {
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
     private final StudentMapper studentMapper;
+    private final EnrollmentService enrollmentService;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public StudentResponse create(StudentRequest request) {
         Student student = studentMapper.toEntity(request);
         return studentMapper.toResponse(studentRepository.save(student));
@@ -41,30 +43,32 @@ public class StudentService {
         return studentMapper.toResponseList(studentRepository.findAllWithoutCourses());
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public StudentResponse update(Long id, StudentRequest request) {
         Student student = findStudent(id);
         studentMapper.updateEntity(request, student);
         return studentMapper.toResponse(student);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         studentRepository.delete(findStudent(id));
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public StudentResponse enroll(Long studentId, Long courseId) {
         Student student = findStudentWithCourses(studentId);
         Course course = findCourse(courseId);
         if (studentRepository.existsByIdAndCoursesId(studentId, courseId)) {
             throw new IllegalStateException("Student " + studentId + " is already enrolled in course " + courseId);
         }
+        // MANDATORY metod – bu tranzaksiyanın içindən çağırıldığı üçün işləyir
+        enrollmentService.reserveSeat(courseId);
         student.addCourse(course);
         return studentMapper.toDetailResponse(student);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRED)
     public void unenroll(Long studentId, Long courseId) {
         Student student = findStudentWithCourses(studentId);
         Course course = findCourse(courseId);

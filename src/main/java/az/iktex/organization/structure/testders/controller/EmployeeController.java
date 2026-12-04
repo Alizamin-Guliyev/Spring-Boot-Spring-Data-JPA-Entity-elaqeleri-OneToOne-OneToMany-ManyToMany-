@@ -1,6 +1,7 @@
 package az.iktex.organization.structure.testders.controller;
 
 import az.iktex.organization.structure.testders.request.EmployeeRequest;
+import az.iktex.organization.structure.testders.request.TransferRequest;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
 import az.iktex.organization.structure.testders.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +51,12 @@ public class EmployeeController {
     @GetMapping("/department/{id}/average-salary")
     public BigDecimal getAverageSalary(@PathVariable Long id) {
         return employeeService.getAverageSalary(id);
+    }
+
+    // Hissə C – REQUIRED + REQUIRES_NEW ssenarisi
+    @PostMapping("/{id}/transfer")
+    public EmployeeResponse transfer(@PathVariable Long id, @RequestBody TransferRequest request) {
+        return employeeService.transfer(id, request);
     }
 
     @PutMapping("/{id}")

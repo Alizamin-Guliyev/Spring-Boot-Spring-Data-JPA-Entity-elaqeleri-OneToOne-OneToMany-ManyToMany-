@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.entity;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
@@ -14,7 +15,13 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
+// Author.authorBooks və Book.authorBooks collection cache-ləri yalnız id saxlayır,
+// ona görə element entity-si (AuthorBook) də cache-lənməlidir.
+@Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "author-books")
 @Entity
 @Table(name = "author_book",
         uniqueConstraints = @UniqueConstraint(name = "uk_author_book", columnNames = {"author_id", "book_id"}))

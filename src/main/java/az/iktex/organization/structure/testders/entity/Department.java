@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.entity;
 
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,10 +15,15 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.util.ArrayList;
 import java.util.List;
 
+// L2 cache: departamentlər tez-tez oxunur, nadir dəyişir.
+@Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "departments")
 @Entity
 @Table(name = "departments",
         uniqueConstraints = @UniqueConstraint(name = "uk_department_name", columnNames = "name"))
