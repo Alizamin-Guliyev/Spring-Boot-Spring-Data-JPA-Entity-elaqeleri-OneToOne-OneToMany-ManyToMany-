@@ -42,6 +42,13 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     contexts: dev
 
+app:
+  security:
+    admin:
+      username: admin
+      email: admin@school.az
+      password: ${ADMIN_PASSWORD}   # kodda/git-də yox, mühit dəyişənindən
+
 springdoc:
   api-docs:
     path: /v3/api-docs
