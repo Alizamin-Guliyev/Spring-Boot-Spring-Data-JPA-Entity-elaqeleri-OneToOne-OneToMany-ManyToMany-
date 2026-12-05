@@ -1,5 +1,8 @@
 package az.iktex.organization.structure.testders.service;
 
+import az.iktex.organization.structure.testders.exception.BusinessException;
+import az.iktex.organization.structure.testders.exception.InvalidRequestException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.entity.Employee;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,13 +24,13 @@ public class SalaryService {
     @Transactional(propagation = Propagation.REQUIRED)
     public void raise(Employee employee, Integer percent) {
         if (percent == null || percent <= 0) {
-            throw new IllegalArgumentException("Raise percent must be greater than 0");
+            throw new InvalidRequestException(ErrorCode.EMPLOYEE_INVALID_RAISE, percent);
         }
         BigDecimal newSalary = employee.getSalary()
                 .multiply(BigDecimal.valueOf(100L + percent))
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         if (newSalary.compareTo(MAX_SALARY) > 0) {
-            throw new IllegalStateException("New salary " + newSalary + " exceeds the limit " + MAX_SALARY);
+            throw new BusinessException(ErrorCode.EMPLOYEE_SALARY_LIMIT, newSalary, MAX_SALARY);
         }
         employee.setSalary(newSalary);
     }

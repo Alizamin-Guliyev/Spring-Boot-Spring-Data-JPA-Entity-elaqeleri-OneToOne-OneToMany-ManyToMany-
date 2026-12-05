@@ -1,5 +1,9 @@
 package az.iktex.organization.structure.testders.service;
 
+import az.iktex.organization.structure.testders.exception.NotFoundException;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.InvalidRequestException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.entity.Department;
 import az.iktex.organization.structure.testders.entity.Employee;
 import az.iktex.organization.structure.testders.enums.AuditStatus;
@@ -9,7 +13,6 @@ import az.iktex.organization.structure.testders.repository.EmployeeRepository;
 import az.iktex.organization.structure.testders.request.EmployeeRequest;
 import az.iktex.organization.structure.testders.request.TransferRequest;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -35,8 +38,7 @@ public class EmployeeService {
         Department department = findDepartment(request.departmentId());
         if (employeeRepository.existsByNameAndSurnameAndDepartmentId(
                 request.name(), request.surname(), request.departmentId())) {
-            throw new IllegalStateException("Employee already exists in this department: "
-                    + request.name() + " " + request.surname());
+            throw new AlreadyExistsException(ErrorCode.EMPLOYEE_ALREADY_EXISTS, request.name() + " " + request.surname());
         }
         Employee employee = employeeMapper.toEntity(request);
         department.addEmployee(employee);
@@ -49,21 +51,21 @@ public class EmployeeService {
 
     public List<EmployeeResponse> getByDepartment(Long departmentId) {
         if (!departmentRepository.existsById(departmentId)) {
-            throw new EntityNotFoundException("Department not found: " + departmentId);
+            throw new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, departmentId);
         }
         return employeeMapper.toResponseList(employeeRepository.findAllByDepartmentId(departmentId));
     }
 
     public List<EmployeeResponse> getBySalaryRange(BigDecimal min, BigDecimal max) {
         if (min.compareTo(max) > 0) {
-            throw new IllegalArgumentException("min must not be greater than max");
+            throw new InvalidRequestException(ErrorCode.EMPLOYEE_SALARY_RANGE, min, max);
         }
         return employeeMapper.toResponseList(employeeRepository.findAllBySalaryBetween(min, max));
     }
 
     public BigDecimal getAverageSalary(Long departmentId) {
         if (!departmentRepository.existsById(departmentId)) {
-            throw new EntityNotFoundException("Department not found: " + departmentId);
+            throw new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, departmentId);
         }
         Double average = employeeRepository.findAverageSalaryByDepartmentId(departmentId);
         return average == null
@@ -76,8 +78,7 @@ public class EmployeeService {
         Employee employee = findEmployeeWithDepartment(id);
         if (employeeRepository.existsByNameAndSurnameAndDepartmentIdAndIdNot(
                 request.name(), request.surname(), request.departmentId(), id)) {
-            throw new IllegalStateException("Employee already exists in this department: "
-                    + request.name() + " " + request.surname());
+            throw new AlreadyExistsException(ErrorCode.EMPLOYEE_ALREADY_EXISTS, request.name() + " " + request.surname());
         }
         employeeMapper.updateEntity(request, employee);
         if (!employee.getDepartment().getId().equals(request.departmentId())) {
@@ -110,17 +111,17 @@ public class EmployeeService {
     @Transactional(propagation = Propagation.REQUIRED)
     public void delete(Long id) {
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, id));
         employeeRepository.delete(employee);
     }
 
     private Employee findEmployeeWithDepartment(Long id) {
         return employeeRepository.findByIdWithDepartment(id)
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, id));
     }
 
     private Department findDepartment(Long id) {
         return departmentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Department not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DEPARTMENT_NOT_FOUND, id));
     }
 }

@@ -1,5 +1,7 @@
 package az.iktex.organization.structure.testders.controller;
 
+import az.iktex.organization.structure.testders.exception.InvalidRequestException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.entity.Author;
 import az.iktex.organization.structure.testders.entity.AuthorBook;
 import az.iktex.organization.structure.testders.entity.Book;
@@ -112,7 +114,7 @@ public class CacheController {
             case "authors" -> Author.class;
             case "books" -> Book.class;
             case "author-books" -> AuthorBook.class;
-            default -> throw new IllegalArgumentException("Unknown cache region: " + region);
+            default -> throw new InvalidRequestException(ErrorCode.CACHE_REGION_NOT_FOUND, region);
         };
     }
 }

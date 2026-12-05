@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.enums;
 
+import az.iktex.organization.structure.testders.exception.BusinessException;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +22,6 @@ public enum Gender {
         return Arrays.stream(values())
                 .filter(gender -> gender.dbCode.equals(dbCode))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown gender dbCode: " + dbCode));
+                .orElseThrow(() -> new BusinessException(ErrorCode.INTERNAL_ERROR, dbCode));
     }
 }
