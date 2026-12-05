@@ -30,7 +30,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Demo IT {{$timestamp}}\",\n  \"location\": \"Baku\",\n  \"phone\": \"012\"\n}",
+              "raw": "{\n  \"name\": \"Demo IT {{$timestamp}}\",\n  \"location\": \"Baku\",\n  \"phone\": \"+994501234567\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

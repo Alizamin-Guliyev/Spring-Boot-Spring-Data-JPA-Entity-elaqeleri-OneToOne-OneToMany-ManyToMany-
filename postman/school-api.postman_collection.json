@@ -268,7 +268,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Baku\",\n  \"phone\": \"+994121234567\"\n}",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Baku\",\n  \"phone\": \"+994501234567\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -353,7 +353,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Ganja\",\n  \"phone\": \"+994121234567\"\n}",
+              "raw": "{\n  \"name\": \"IT\",\n  \"location\": \"Ganja\",\n  \"phone\": \"+994501234567\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

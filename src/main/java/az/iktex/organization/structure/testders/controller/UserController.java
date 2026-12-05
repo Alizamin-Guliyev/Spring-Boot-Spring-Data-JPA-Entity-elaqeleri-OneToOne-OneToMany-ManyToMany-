@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.controller;
 
+import jakarta.validation.Valid;
 import az.iktex.organization.structure.testders.enums.Gender;
 import az.iktex.organization.structure.testders.request.PassportRequest;
 import az.iktex.organization.structure.testders.request.UserRequest;
@@ -30,7 +31,7 @@ public class UserController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse create(@RequestBody UserRequest request) {
+    public UserResponse create(@Valid @RequestBody UserRequest request) {
         return userService.create(request);
     }
 
@@ -55,7 +56,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public UserResponse update(@PathVariable Long id, @RequestBody UserRequest request) {
+    public UserResponse update(@PathVariable Long id, @Valid @RequestBody UserRequest request) {
         return userService.update(id, request);
     }
 
@@ -67,7 +68,7 @@ public class UserController {
 
     @PostMapping("/{id}/passport")
     @ResponseStatus(HttpStatus.CREATED)
-    public PassportResponse addPassport(@PathVariable Long id, @RequestBody PassportRequest request) {
+    public PassportResponse addPassport(@PathVariable Long id, @Valid @RequestBody PassportRequest request) {
         return userService.addPassport(id, request);
     }
 
