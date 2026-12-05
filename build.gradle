@@ -37,6 +37,8 @@ dependencies {
     implementation 'org.hibernate.orm:hibernate-jcache'
     implementation 'org.ehcache:ehcache:3.10.8:jakarta'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+    // AOP: logging/LoggingAspect ucun
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.mapstruct:mapstruct:1.6.3'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
