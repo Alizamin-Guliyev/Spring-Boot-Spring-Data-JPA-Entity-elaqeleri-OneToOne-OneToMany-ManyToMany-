@@ -1,5 +1,7 @@
 package az.iktex.organization.structure.testders.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import az.iktex.organization.structure.testders.exception.InvalidRequestException;
 import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.entity.Author;
@@ -30,6 +32,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.StreamSupport;
 
+@Tag(name = "Cache", description = "Hibernate L2 cache statistikası və təmizlənməsi")
 @RestController
 @RequestMapping("/api/cache")
 @RequiredArgsConstructor
@@ -37,6 +40,7 @@ public class CacheController {
 
     private final EntityManagerFactory entityManagerFactory;
 
+    @Operation(summary = "L2 cache statistikası", description = "Hit / miss / put sayları və region-lardakı element sayı")
     @GetMapping("/stats")
     public CacheStatsResponse getStats() {
         Statistics statistics = statistics();
@@ -63,6 +67,7 @@ public class CacheController {
     }
 
     // Bütün L2 cache-i təmizləyir (bütün region-lar)
+    @Operation(summary = "Bütün cache-i təmizlə", description = "204 qaytarır")
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void evictAll() {
@@ -74,6 +79,7 @@ public class CacheController {
     }
 
     // Yalnız bir region-u təmizləyir, məs. DELETE /api/cache/courses -> evict(Course.class)
+    @Operation(summary = "Bir region-u təmizlə", description = "204 qaytarır. Naməlum region olarsa 400 (ERR-1011)")
     @DeleteMapping("/{region}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void evictRegion(@PathVariable String region) {
@@ -81,6 +87,7 @@ public class CacheController {
     }
 
     // Statistikanı sıfırlayır (cache-in özü qalır)
+    @Operation(summary = "Statistikanı sıfırla", description = "204 qaytarır")
     @DeleteMapping("/stats")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void clearStats() {

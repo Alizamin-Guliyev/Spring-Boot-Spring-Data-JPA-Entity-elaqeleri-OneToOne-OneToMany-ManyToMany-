@@ -1,5 +1,7 @@
 package az.iktex.organization.structure.testders.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import az.iktex.organization.structure.testders.exception.InvalidRequestException;
 import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.util.function.Supplier;
 
+@Tag(name = "Isolation", description = "Transaction isolation səviyyələri üçün demo endpoint-lər")
 @RestController
 @RequestMapping("/api/isolation")
 @RequiredArgsConstructor
@@ -28,6 +31,7 @@ public class IsolationDemoController {
     private final RetryService retryService;
 
     // D1 – Non-repeatable read: READ_COMMITTED vs REPEATABLE_READ
+    @Operation(summary = "D1: orta maaşı iki dəfə oxu (non-repeatable read)", description = "Dəstəklənməyən isolation olarsa 400 (ERR-1010)")
     @GetMapping("/departments/{id}/salary-report")
     public SalaryReportResponse salaryReport(@PathVariable Long id,
                                              @RequestParam Isolation isolation,
@@ -40,6 +44,7 @@ public class IsolationDemoController {
     }
 
     // D2 – Lost update: READ_COMMITTED vs REPEATABLE_READ
+    @Operation(summary = "D2: maaşı artır (lost update)", description = "Dəstəklənməyən isolation olarsa 400 (ERR-1010). Tapılmasa 404 (ERR-2300). Paralel konflikt olarsa 409 (ERR-1008)")
     @PostMapping("/employees/{id}/raise")
     public EmployeeResponse raise(@PathVariable Long id,
                                   @RequestParam BigDecimal amount,
@@ -55,6 +60,7 @@ public class IsolationDemoController {
     }
 
     // D3 – Write skew: REPEATABLE_READ vs SERIALIZABLE
+    @Operation(summary = "D3: kursa yaz (write skew)", description = "Dəstəklənməyən isolation olarsa 400 (ERR-1010). Tapılmasa 404 (ERR-2100 / ERR-2000). Artıq yazılıbsa 409 (ERR-2001), kurs doludursa 409 (ERR-2103), paralel konflikt olarsa 409 (ERR-1008)")
     @PostMapping("/courses/{courseId}/enroll/{studentId}")
     public StudentResponse enroll(@PathVariable Long courseId,
                                   @PathVariable Long studentId,

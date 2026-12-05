@@ -25,7 +25,7 @@ public class LanguageLocaleResolver implements LocaleResolver {
 
     @Override
     public void setLocale(HttpServletRequest request, HttpServletResponse response, Locale locale) {
-        throw new UnsupportedOperationException("Dil ?lang= və ya Accept-Language ilə seçilir");
+        // Dil hər sorğuda ?lang= və ya Accept-Language ilə seçilir, saxlanılmır
     }
 
     private Locale toLocale(String lang) {
