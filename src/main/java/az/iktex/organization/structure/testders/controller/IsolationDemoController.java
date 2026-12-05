@@ -1,5 +1,7 @@
 package az.iktex.organization.structure.testders.controller;
 
+import az.iktex.organization.structure.testders.exception.InvalidRequestException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
 import az.iktex.organization.structure.testders.response.SalaryReportResponse;
 import az.iktex.organization.structure.testders.response.StudentResponse;
@@ -67,7 +69,7 @@ public class IsolationDemoController {
         return retry ? retryService.retry(action) : action.get();
     }
 
-    private IllegalArgumentException unsupported(Isolation isolation) {
-        return new IllegalArgumentException("Isolation " + isolation + " is not supported for this scenario");
+    private InvalidRequestException unsupported(Isolation isolation) {
+        return new InvalidRequestException(ErrorCode.ISOLATION_NOT_SUPPORTED, isolation);
     }
 }

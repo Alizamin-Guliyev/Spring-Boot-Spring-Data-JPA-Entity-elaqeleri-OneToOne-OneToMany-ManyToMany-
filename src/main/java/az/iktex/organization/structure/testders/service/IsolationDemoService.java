@@ -1,5 +1,9 @@
 package az.iktex.organization.structure.testders.service;
 
+import az.iktex.organization.structure.testders.exception.NotFoundException;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.BusinessException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.entity.Course;
 import az.iktex.organization.structure.testders.entity.Employee;
 import az.iktex.organization.structure.testders.entity.Student;
@@ -11,7 +15,6 @@ import az.iktex.organization.structure.testders.repository.StudentRepository;
 import az.iktex.organization.structure.testders.response.EmployeeResponse;
 import az.iktex.organization.structure.testders.response.SalaryReportResponse;
 import az.iktex.organization.structure.testders.response.StudentResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -72,7 +75,7 @@ public class IsolationDemoService {
     // "could not serialize access due to concurrent update" ilə düşür (GlobalExceptionHandler -> 409).
     private EmployeeResponse raise(Long employeeId, BigDecimal amount, long delayMs) {
         Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new EntityNotFoundException("Employee not found: " + employeeId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.EMPLOYEE_NOT_FOUND, employeeId));
         sleep(delayMs);
         // save() yoxdur: dirty checking commit zamanı UPDATE göndərir
         employee.setSalary(employee.getSalary().add(amount));
@@ -96,15 +99,15 @@ public class IsolationDemoService {
     // SERIALIZABLE: PostgreSQL oxuma/yazma asılılığını görür və birini 40001 ilə dayandırır (409).
     private StudentResponse enroll(Long courseId, Long studentId, long delayMs) {
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new EntityNotFoundException("Course not found: " + courseId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, courseId));
         Student student = studentRepository.findByIdWithCourses(studentId)
-                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + studentId));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, studentId));
         if (studentRepository.existsByIdAndCoursesId(studentId, courseId)) {
-            throw new IllegalStateException("Student " + studentId + " is already enrolled in course " + courseId);
+            throw new AlreadyExistsException(ErrorCode.STUDENT_ALREADY_ENROLLED, studentId, courseId);
         }
         long enrolled = studentRepository.countByCoursesId(courseId);
         if (enrolled >= course.getCapacity()) {
-            throw new IllegalStateException("Course " + courseId + " is full (capacity " + course.getCapacity() + ")");
+            throw new BusinessException(ErrorCode.COURSE_FULL, courseId, course.getCapacity());
         }
         sleep(delayMs);
         student.addCourse(course);
@@ -116,7 +119,7 @@ public class IsolationDemoService {
             Thread.sleep(delayMs);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while waiting", ex);
+            throw new BusinessException(ErrorCode.INTERNAL_ERROR);
         }
     }
 }

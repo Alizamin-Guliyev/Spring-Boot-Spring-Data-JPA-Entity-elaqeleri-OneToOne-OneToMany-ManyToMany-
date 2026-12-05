@@ -1,5 +1,9 @@
 package az.iktex.organization.structure.testders.service;
 
+import az.iktex.organization.structure.testders.exception.NotFoundException;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.exception.BusinessException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.entity.Course;
 import az.iktex.organization.structure.testders.entity.Student;
 import az.iktex.organization.structure.testders.mapper.StudentMapper;
@@ -7,7 +11,6 @@ import az.iktex.organization.structure.testders.repository.CourseRepository;
 import az.iktex.organization.structure.testders.repository.StudentRepository;
 import az.iktex.organization.structure.testders.request.StudentRequest;
 import az.iktex.organization.structure.testders.response.StudentResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -60,7 +63,7 @@ public class StudentService {
         Student student = findStudentWithCourses(studentId);
         Course course = findCourse(courseId);
         if (studentRepository.existsByIdAndCoursesId(studentId, courseId)) {
-            throw new IllegalStateException("Student " + studentId + " is already enrolled in course " + courseId);
+            throw new AlreadyExistsException(ErrorCode.STUDENT_ALREADY_ENROLLED, studentId, courseId);
         }
         // MANDATORY metod – bu tranzaksiyanın içindən çağırıldığı üçün işləyir
         enrollmentService.reserveSeat(courseId);
@@ -73,23 +76,23 @@ public class StudentService {
         Student student = findStudentWithCourses(studentId);
         Course course = findCourse(courseId);
         if (!studentRepository.existsByIdAndCoursesId(studentId, courseId)) {
-            throw new IllegalStateException("Student " + studentId + " is not enrolled in course " + courseId);
+            throw new BusinessException(ErrorCode.STUDENT_NOT_ENROLLED, studentId, courseId);
         }
         student.removeCourse(course);
     }
 
     private Student findStudent(Long id) {
         return studentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, id));
     }
 
     private Student findStudentWithCourses(Long id) {
         return studentRepository.findByIdWithCourses(id)
-                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.STUDENT_NOT_FOUND, id));
     }
 
     private Course findCourse(Long id) {
         return courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.COURSE_NOT_FOUND, id));
     }
 }

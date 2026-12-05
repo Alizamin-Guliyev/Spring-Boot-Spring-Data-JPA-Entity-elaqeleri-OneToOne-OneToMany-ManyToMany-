@@ -21,6 +21,10 @@ public enum ErrorCode {
     METHOD_NOT_SUPPORTED("ERR-1005", "error.request.methodNotSupported", HttpStatus.METHOD_NOT_ALLOWED),
     URL_NOT_FOUND("ERR-1006", "error.request.urlNotFound", HttpStatus.NOT_FOUND),
     DATA_INTEGRITY_VIOLATION("ERR-1007", "error.data.integrity", HttpStatus.CONFLICT),
+    CONCURRENCY_CONFLICT("ERR-1008", "error.concurrency", HttpStatus.CONFLICT),
+    TRANSACTION_REQUIRED("ERR-1009", "error.transaction.required", HttpStatus.CONFLICT),
+    ISOLATION_NOT_SUPPORTED("ERR-1010", "error.isolation.notSupported", HttpStatus.BAD_REQUEST),
+    CACHE_REGION_NOT_FOUND("ERR-1011", "error.cache.regionNotFound", HttpStatus.BAD_REQUEST),
 
     // ===== Student: 2000-2099 =====
     STUDENT_NOT_FOUND("ERR-2000", "error.student.notFound", HttpStatus.NOT_FOUND),
@@ -31,6 +35,8 @@ public enum ErrorCode {
     COURSE_NOT_FOUND("ERR-2100", "error.course.notFound", HttpStatus.NOT_FOUND),
     COURSE_ALREADY_EXISTS("ERR-2101", "error.course.alreadyExists", HttpStatus.CONFLICT),
     COURSE_TITLE_USED("ERR-2102", "error.course.titleUsed", HttpStatus.CONFLICT),
+    COURSE_FULL("ERR-2103", "error.course.full", HttpStatus.CONFLICT),
+    COURSE_INVALID_CAPACITY("ERR-2104", "error.course.invalidCapacity", HttpStatus.BAD_REQUEST),
 
     // ===== Department: 2200-2299 =====
     DEPARTMENT_NOT_FOUND("ERR-2200", "error.department.notFound", HttpStatus.NOT_FOUND),
@@ -42,6 +48,8 @@ public enum ErrorCode {
     EMPLOYEE_NOT_FOUND("ERR-2300", "error.employee.notFound", HttpStatus.NOT_FOUND),
     EMPLOYEE_ALREADY_EXISTS("ERR-2301", "error.employee.alreadyExists", HttpStatus.CONFLICT),
     EMPLOYEE_SALARY_RANGE("ERR-2302", "error.employee.salaryRange", HttpStatus.BAD_REQUEST),
+    EMPLOYEE_SALARY_LIMIT("ERR-2303", "error.employee.salaryLimit", HttpStatus.CONFLICT),
+    EMPLOYEE_INVALID_RAISE("ERR-2304", "error.employee.invalidRaise", HttpStatus.BAD_REQUEST),
 
     // ===== Author: 2400-2499 =====
     AUTHOR_NOT_FOUND("ERR-2400", "error.author.notFound", HttpStatus.NOT_FOUND),

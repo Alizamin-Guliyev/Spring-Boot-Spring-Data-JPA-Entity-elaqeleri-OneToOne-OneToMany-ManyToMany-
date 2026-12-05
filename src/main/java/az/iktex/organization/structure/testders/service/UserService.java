@@ -1,5 +1,8 @@
 package az.iktex.organization.structure.testders.service;
 
+import az.iktex.organization.structure.testders.exception.NotFoundException;
+import az.iktex.organization.structure.testders.exception.AlreadyExistsException;
+import az.iktex.organization.structure.testders.enums.ErrorCode;
 import az.iktex.organization.structure.testders.entity.Passport;
 import az.iktex.organization.structure.testders.entity.User;
 import az.iktex.organization.structure.testders.enums.Gender;
@@ -11,7 +14,6 @@ import az.iktex.organization.structure.testders.request.PassportRequest;
 import az.iktex.organization.structure.testders.request.UserRequest;
 import az.iktex.organization.structure.testders.response.PassportResponse;
 import az.iktex.organization.structure.testders.response.UserResponse;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,7 +34,7 @@ public class UserService {
     @Transactional(propagation = Propagation.REQUIRED)
     public UserResponse create(UserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            throw new IllegalStateException("Email already exists: " + request.email());
+            throw new AlreadyExistsException(ErrorCode.USER_EMAIL_EXISTS, request.email());
         }
         User user = userMapper.toEntity(request);
         return userMapper.toResponse(userRepository.save(user));
@@ -44,7 +46,7 @@ public class UserService {
 
     public UserResponse getByEmail(String email) {
         User user = userRepository.findByEmailWithPassport(email)
-                .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + email));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND, email));
         return userMapper.toResponse(user);
     }
 
@@ -63,7 +65,7 @@ public class UserService {
     public UserResponse update(Long id, UserRequest request) {
         User user = findUserWithPassport(id);
         if (userRepository.existsByEmailAndIdNot(request.email(), id)) {
-            throw new IllegalStateException("Email already exists: " + request.email());
+            throw new AlreadyExistsException(ErrorCode.USER_EMAIL_USED, request.email());
         }
         userMapper.updateEntity(request, user);
         return userMapper.toResponse(user);
@@ -78,10 +80,10 @@ public class UserService {
     public PassportResponse addPassport(Long userId, PassportRequest request) {
         User user = findUserWithPassport(userId);
         if (user.getPassport() != null) {
-            throw new IllegalStateException("User already has a passport: " + userId);
+            throw new AlreadyExistsException(ErrorCode.USER_PASSPORT_EXISTS, userId);
         }
         if (passportRepository.existsBySerialNumber(request.serialNumber())) {
-            throw new IllegalStateException("Passport serial number already exists: " + request.serialNumber());
+            throw new AlreadyExistsException(ErrorCode.PASSPORT_SERIAL_EXISTS, request.serialNumber());
         }
         Passport passport = passportMapper.toEntity(request);
         user.setPassport(passport);
@@ -101,12 +103,12 @@ public class UserService {
 
     private User findUserWithPassport(Long id) {
         return userRepository.findByIdWithPassport(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found: " + id));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND, id));
     }
 
     private Passport findPassportOfUser(User user) {
         if (user.getPassport() == null) {
-            throw new EntityNotFoundException("Passport not found for user: " + user.getId());
+            throw new NotFoundException(ErrorCode.PASSPORT_NOT_FOUND, user.getId());
         }
         return user.getPassport();
     }
