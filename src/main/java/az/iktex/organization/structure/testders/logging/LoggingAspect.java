@@ -16,8 +16,11 @@ import java.util.Set;
 @Component
 public class LoggingAspect {
 
-    // Bonus: adı bu sözlərdən birini saxlayan parametrlərin dəyəri loga düşmür
-    private static final Set<String> SENSITIVE_PARAMS = Set.of("password", "secret", "token");
+    // Adı bu sözlərdən birini saxlayan parametrlərin dəyəri loga düşmür (*** yazılır).
+    // Request record-ları (məs. LoginRequest) isə toString()-də şifrəni/tokeni özləri gizlədir
+    private static final Set<String> SENSITIVE_PARAMS = Set.of(
+            "password", "oldpassword", "newpassword", "refreshtoken", "accesstoken", "token", "secret");
+    private static final String MASK = "***";
 
     @Pointcut("within(az.iktex.organization.structure.testders.controller..*)")
     public void controllerLayer() {}
@@ -59,7 +62,7 @@ public class LoggingAspect {
         for (int i = 0; i < masked.length && names != null && i < names.length; i++) {
             String name = names[i].toLowerCase();
             if (SENSITIVE_PARAMS.stream().anyMatch(name::contains)) {
-                masked[i] = "****";
+                masked[i] = MASK;
             }
         }
         return Arrays.toString(masked);

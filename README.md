@@ -21,7 +21,9 @@ Java 25, Spring Boot 4 (Web MVC, Data JPA), PostgreSQL 16 (Docker Compose), Lomb
    docker compose up -d
    ```
 
-2. Proqramı işə salın:
+2. Mühit dəyişənlərini verin (bax: [Mühit dəyişənləri](#mühit-dəyişənləri-jwt_secret-və-admin_password)).
+
+3. Proqramı işə salın:
 
    ```bash
    ./gradlew bootRun
@@ -34,6 +36,43 @@ Proqram `http://localhost:8080` ünvanında işləyir, bütün endpoint-lər `/J
 
 Endpoint-ləri yoxlamaq üçün `postman/school-api.postman_collection.json` faylını Postman-a import edin.
 Sorğular yuxarıdan aşağı ardıcıllıqla işlədiləndə hamısı uğurla keçir (silmə sorğuları sonuncu qovluqdadır).
+
+### Mühit dəyişənləri (JWT_SECRET və ADMIN_PASSWORD)
+
+JWT secret-i və ilk admin şifrəsi kodda və git-də saxlanmır, `application.yaml` onları mühit dəyişənlərindən oxuyur:
+
+| Dəyişən | Nə üçündür | Tələb |
+| --- | --- | --- |
+| `JWT_SECRET` | Tokenləri imzalayan açar (`app.jwt.secret`) | Base64, ən az 32 bayt. Qısa olsa jjwt `WeakKeyException` atır |
+| `ADMIN_PASSWORD` | İlk ADMIN hesabının şifrəsi (`app.security.admin.password`) | `AdminSeeder` bazada ADMIN yoxdursa `admin` / `admin@school.az` hesabını bu şifrə ilə yaradır |
+
+Secret yaratmaq (Git Bash): `openssl rand -base64 32`
+
+Verilmə yolları (dəyərlər nümunədir, real dəyərləri repoya yazmayın):
+
+- **IntelliJ IDEA:** Run → Edit Configurations… → `SchoolApplication` → *Environment variables*:
+  `JWT_SECRET=<secret>;ADMIN_PASSWORD=<şifrə>`
+- **PowerShell:**
+
+  ```powershell
+  $env:JWT_SECRET="<secret>"; $env:ADMIN_PASSWORD="<şifrə>"; .\gradlew.bat bootRun
+  ```
+
+- **Git Bash / Linux:**
+
+  ```bash
+  export JWT_SECRET="$(openssl rand -base64 32)" ADMIN_PASSWORD="<şifrə>"
+  ./gradlew bootRun
+  ```
+
+Dəyişənlər verilməsə proqram işə düşmür (`Could not resolve placeholder 'JWT_SECRET'`).
+Secret dəyişəndə əvvəl verilmiş bütün tokenlər etibarsız olur (imza tutmur, 401 ERR-2703).
+
+### Giriş
+
+Yalnız `POST /api/auth/register`, `/login`, `/refresh` və Swagger açıqdır, qalan bütün endpoint-lər üçün
+`Authorization: Bearer <accessToken>` header-i lazımdır. Swagger-də (`/JPA_Entity/swagger-ui.html`) əvvəlcə
+`/api/auth/login` ilə token alın, sonra **Authorize** düyməsinə `accessToken`-i yazın.
 
 ## Endpoint-lər
 

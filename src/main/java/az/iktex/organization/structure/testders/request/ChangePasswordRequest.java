@@ -7,4 +7,9 @@ import jakarta.validation.constraints.NotBlank;
 public record ChangePasswordRequest(
         @NotBlank(message = ValidationMessage.Keys.REQUIRED) String oldPassword,
         @StrongPassword String newPassword) {
+
+    @Override
+    public String toString() {
+        return "ChangePasswordRequest[oldPassword=***, newPassword=***]";
+    }
 }

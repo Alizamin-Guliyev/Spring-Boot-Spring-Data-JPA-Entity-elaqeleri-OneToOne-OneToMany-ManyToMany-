@@ -10,6 +10,7 @@ import az.iktex.organization.structure.testders.response.SessionResponse;
 import az.iktex.organization.structure.testders.security.AuthPrincipal;
 import az.iktex.organization.structure.testders.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ public class AuthController {
 
     @Operation(summary = "Qeydiyyat", description = "201 + hesab (rol həmişə USER). Validasiya xətası 400 (ERR-1000). "
             + "Username varsa 409 (ERR-2711), email varsa 409 (ERR-2712)")
+    @SecurityRequirements() // açıq endpoint – Swagger-də kilid ikonu yoxdur
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AccountResponse register(@Valid @RequestBody RegisterRequest request) {
@@ -46,6 +48,7 @@ public class AuthController {
     @Operation(summary = "Giriş (username və ya email)", description = "Access + refresh token, yeni sessiya. "
             + "Login və ya şifrə səhvdirsə 401 (ERR-2701), hesab söndürülübsə 403 (ERR-2708), "
             + "5 uğursuz cəhddən sonra 15 dəqiqə 423 (ERR-2709)")
+    @SecurityRequirements() // açıq endpoint – Swagger-də kilid ikonu yoxdur
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
@@ -54,6 +57,7 @@ public class AuthController {
     @Operation(summary = "Tokenləri yenilə (rotation)", description = "Yeni cüt (eyni sessiya), köhnə cüt ləğv olunur. "
             + "Bitib 401 (ERR-2702), yanlışdır 401 (ERR-2703), ləğv edilib 401 (ERR-2704), access token göndərilib 401 (ERR-2705), "
             + "köhnə refresh təkrar gəlib 401 (ERR-2706, bütün sessiyalar bağlanır), hesab söndürülüb 403 (ERR-2708)")
+    @SecurityRequirements() // açıq endpoint – Swagger-də kilid ikonu yoxdur
     @PostMapping("/refresh")
     public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
         return authService.refresh(request);
