@@ -48,6 +48,7 @@ logging:
   file:
     name: logs/app.log
   level:
+    az.iktex.organization.structure.testders.logging: debug   # LoggingAspect: service metodları DEBUG ilə loglanır
     org.hibernate.cache: debug
     org.springframework.orm.jpa.JpaTransactionManager: debug
     org.springframework.transaction: trace
