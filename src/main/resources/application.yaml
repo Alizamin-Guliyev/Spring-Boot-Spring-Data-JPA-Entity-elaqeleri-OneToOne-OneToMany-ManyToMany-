@@ -43,6 +43,11 @@ spring:
     contexts: dev
 
 app:
+  jwt:
+    secret: ${JWT_SECRET}         # Base64, ən az 256 bit (32 bayt): openssl rand -base64 32
+    issuer: school-api
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
   security:
     admin:
       username: admin
@@ -59,7 +64,7 @@ springdoc:
 
 logging:
   pattern:
-    level: "%5p [%X{traceId:-}]"   # hər log sətrində traceId
+    level: "%5p [%X{traceId:-}] [%X{username:-anonymous}]"   # hər log sətrində traceId və istifadəçi
   file:
     name: logs/app.log
   level:
