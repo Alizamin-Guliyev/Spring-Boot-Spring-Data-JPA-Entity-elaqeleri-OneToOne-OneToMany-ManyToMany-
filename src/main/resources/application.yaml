@@ -49,6 +49,7 @@ app:
     access-token-ttl: 15m
     refresh-token-ttl: 7d
   security:
+    token-cleanup-cron: "0 0 * * * *"   # hər saat
     admin:
       username: admin
       email: admin@school.az

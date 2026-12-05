@@ -8,6 +8,7 @@ import az.iktex.organization.structure.testders.exception.ForbiddenException;
 import az.iktex.organization.structure.testders.exception.UnauthorizedException;
 import az.iktex.organization.structure.testders.repository.AccountRepository;
 import az.iktex.organization.structure.testders.security.AuthPrincipal;
+import az.iktex.organization.structure.testders.service.TokenBlacklistService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -41,13 +42,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final Set<String> SKIP_PATHS = Set.of("/api/auth/register", "/api/auth/login", "/api/auth/refresh");
 
     private final JwtService jwtService;
+    private final TokenBlacklistService blacklistService;
     private final AccountRepository accountRepository;
     private final HandlerExceptionResolver resolver;
 
     public JwtAuthenticationFilter(JwtService jwtService,
+                                   TokenBlacklistService blacklistService,
                                    AccountRepository accountRepository,
                                    @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
         this.jwtService = jwtService;
+        this.blacklistService = blacklistService;
         this.accountRepository = accountRepository;
         this.resolver = resolver;
     }
@@ -74,6 +78,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // 4. refresh token ilə API-yə müraciət etmək olmaz
             if (!TokenType.ACCESS.name().equals(claims.get("type", String.class))) {
                 throw new UnauthorizedException(ErrorCode.AUTH_TOKEN_TYPE_MISMATCH);
+            }
+
+            // 5. imza və müddət düzgün olsa belə, jti blacklist-dədirsə token etibarsızdır (logout, şifrə dəyişmə ...)
+            if (blacklistService.isBlacklisted(claims.getId())) {
+                throw new UnauthorizedException(ErrorCode.AUTH_TOKEN_REVOKED);
             }
 
             // 6. hesab mövcud və enabled olmalıdır; rol tokendən yox, bazadan götürülür
