@@ -1,5 +1,6 @@
 package az.iktex.organization.structure.testders.controller;
 
+import jakarta.validation.Valid;
 import az.iktex.organization.structure.testders.request.DepartmentRequest;
 import az.iktex.organization.structure.testders.response.DepartmentResponse;
 import az.iktex.organization.structure.testders.service.DepartmentService;
@@ -26,7 +27,7 @@ public class DepartmentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public DepartmentResponse create(@RequestBody DepartmentRequest request) {
+    public DepartmentResponse create(@Valid @RequestBody DepartmentRequest request) {
         return departmentService.create(request);
     }
 
@@ -46,7 +47,7 @@ public class DepartmentController {
     }
 
     @PutMapping("/{id}")
-    public DepartmentResponse update(@PathVariable Long id, @RequestBody DepartmentRequest request) {
+    public DepartmentResponse update(@PathVariable Long id, @Valid @RequestBody DepartmentRequest request) {
         return departmentService.update(id, request);
     }
 

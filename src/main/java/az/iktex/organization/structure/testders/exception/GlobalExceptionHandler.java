@@ -46,8 +46,8 @@ public class GlobalExceptionHandler {
                                                           HttpServletRequest request) {
         Map<String, String> errors = new LinkedHashMap<>();
         for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-            errors.putIfAbsent(fieldError.getField(),
-                    messageSource.getMessage(fieldError, LocaleContextHolder.getLocale()));
+            // mesaj validator tərəfindən artıq seçilmiş dildə bundle-dan götürülüb ({max}, {value} doldurulub)
+            errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
         }
         return build(request, ex, ErrorCode.VALIDATION_ERROR, errors);
     }
