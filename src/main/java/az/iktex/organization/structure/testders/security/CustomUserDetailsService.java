@@ -8,7 +8,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -17,8 +18,8 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final AccountRepository accountRepository;
 
     // login sahəsində həm username, həm email qəbul olunur
+    // @Transactional yoxdur: login tranzaksiyasının içində UsernameNotFoundException onu rollback-only edərdi
     @Override
-    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
         Account account = accountRepository.findByUsernameOrEmail(login, login)
                 // Spring bunu BadCredentialsException-a çevirir: "tapılmadı" və "şifrə səhvdir" eyni cavabdır
@@ -27,6 +28,8 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .password(account.getPassword())
                 .roles(account.getRole().name()) // ROLE_ prefiksi avtomatik əlavə olunur
                 .disabled(!account.isEnabled())
+                // Bonus: bloklanma vaxtı keçməyibsə LockedException (423 ERR-2709), şifrə yoxlanmadan
+                .accountLocked(account.getLockedUntil() != null && account.getLockedUntil().isAfter(Instant.now()))
                 .build();
     }
 }
