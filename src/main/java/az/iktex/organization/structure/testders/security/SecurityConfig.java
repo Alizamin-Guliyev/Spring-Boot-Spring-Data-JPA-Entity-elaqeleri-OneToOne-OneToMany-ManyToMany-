@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -28,6 +29,17 @@ public class SecurityConfig {
             "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error"
     };
 
+    // Hər kəs oxuya bilər, MANAGER yaza bilər, yalnız ADMIN silə bilər
+    private static final String[] CATALOG_URLS = {
+            "/api/students/**", "/api/courses/**", "/api/authors/**", "/api/books/**"
+    };
+
+    // Hər kəs oxuya bilər, yazmaq və silmək yalnız ADMIN
+    private static final String[] ORGANIZATION_URLS = {"/api/departments/**", "/api/employees/**"};
+
+    // Şəxsi məlumat: oxumaq ADMIN və MANAGER, qalanı yalnız ADMIN
+    private static final String USERS_URL = "/api/users/**";
+
     private final JwtAuthenticationFilter jwtFilter;
     private final RestAuthenticationEntryPoint entryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
@@ -49,6 +61,18 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_URLS).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // daha spesifik qaydalar yuxarıda, anyRequest() ən sonda
+                        .requestMatchers(HttpMethod.GET, USERS_URL).hasAnyRole("ADMIN", "MANAGER")
+                        .requestMatchers(USERS_URL).hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, ORGANIZATION_URLS).authenticated()
+                        .requestMatchers(ORGANIZATION_URLS).hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, CATALOG_URLS).authenticated()
+                        .requestMatchers(HttpMethod.POST, CATALOG_URLS).hasAnyRole("ADMIN", "MANAGER")
+                        .requestMatchers(HttpMethod.PUT, CATALOG_URLS).hasAnyRole("ADMIN", "MANAGER")
+                        .requestMatchers(HttpMethod.PATCH, CATALOG_URLS).hasAnyRole("ADMIN", "MANAGER")
+                        // Bütün DELETE controller metodlarında əlavə olaraq @PreAuthorize("hasRole('ADMIN')") var:
+                        // URL qaydası səhvən silinsə belə metod qorunmuş qalır
+                        .requestMatchers(HttpMethod.DELETE, CATALOG_URLS).hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

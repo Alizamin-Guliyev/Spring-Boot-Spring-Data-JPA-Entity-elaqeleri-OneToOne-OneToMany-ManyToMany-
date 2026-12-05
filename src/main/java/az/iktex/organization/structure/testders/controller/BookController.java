@@ -8,6 +8,7 @@ import az.iktex.organization.structure.testders.response.BookResponse;
 import az.iktex.organization.structure.testders.service.BookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -62,6 +63,7 @@ public class BookController {
     }
 
     @Operation(summary = "Kitabı sil", description = "204 qaytarır. Tapılmasa 404 (ERR-2500)")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
@@ -76,6 +78,7 @@ public class BookController {
     }
 
     @Operation(summary = "Müəllifi kitabdan ayır", description = "204 qaytarır. Bağlı deyilsə 404 (ERR-2503)")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{bookId}/authors/{authorId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeAuthor(@PathVariable Long bookId, @PathVariable Long authorId) {

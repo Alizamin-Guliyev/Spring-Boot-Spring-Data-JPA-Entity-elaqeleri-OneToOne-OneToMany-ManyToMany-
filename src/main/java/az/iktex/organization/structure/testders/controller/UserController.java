@@ -11,6 +11,7 @@ import az.iktex.organization.structure.testders.response.UserResponse;
 import az.iktex.organization.structure.testders.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -70,6 +71,7 @@ public class UserController {
     }
 
     @Operation(summary = "İstifadəçini sil", description = "204 qaytarır. Tapılmasa 404 (ERR-2600)")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
@@ -90,6 +92,7 @@ public class UserController {
     }
 
     @Operation(summary = "Pasportu sil", description = "204 qaytarır. Tapılmasa 404 (ERR-2600 / ERR-2604)")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}/passport")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePassport(@PathVariable Long id) {

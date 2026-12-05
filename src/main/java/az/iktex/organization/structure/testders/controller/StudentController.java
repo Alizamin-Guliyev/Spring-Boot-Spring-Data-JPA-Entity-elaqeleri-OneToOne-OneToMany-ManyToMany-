@@ -8,6 +8,7 @@ import az.iktex.organization.structure.testders.response.StudentResponse;
 import az.iktex.organization.structure.testders.service.StudentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -60,6 +61,7 @@ public class StudentController {
     }
 
     @Operation(summary = "Tələbəni sil", description = "204 qaytarır. Tapılmasa 404 (ERR-2000)")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
@@ -74,6 +76,7 @@ public class StudentController {
     }
 
     @Operation(summary = "Tələbəni kursdan çıxar", description = "204 qaytarır. Tapılmasa 404 (ERR-2000 / ERR-2100). Kursa yazılmayıbsa 409 (ERR-2002)")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{studentId}/courses/{courseId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void unenroll(@PathVariable Long studentId, @PathVariable Long courseId) {
