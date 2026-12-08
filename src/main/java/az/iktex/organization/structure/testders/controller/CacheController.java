@@ -21,6 +21,7 @@ import org.hibernate.engine.spi.SessionFactoryImplementor;
 import org.hibernate.stat.CacheRegionStatistics;
 import org.hibernate.stat.Statistics;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -68,6 +69,7 @@ public class CacheController {
 
     // Bütün L2 cache-i təmizləyir (bütün region-lar)
     @Operation(summary = "Bütün cache-i təmizlə", description = "204 qaytarır")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void evictAll() {
@@ -80,6 +82,7 @@ public class CacheController {
 
     // Yalnız bir region-u təmizləyir, məs. DELETE /api/cache/courses -> evict(Course.class)
     @Operation(summary = "Bir region-u təmizlə", description = "204 qaytarır. Naməlum region olarsa 400 (ERR-1011)")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{region}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void evictRegion(@PathVariable String region) {
@@ -88,6 +91,7 @@ public class CacheController {
 
     // Statistikanı sıfırlayır (cache-in özü qalır)
     @Operation(summary = "Statistikanı sıfırla", description = "204 qaytarır")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/stats")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void clearStats() {
