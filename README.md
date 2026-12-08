@@ -430,3 +430,19 @@ Amma write skew (D3) hələ də mümkündür, onu yalnız SERIALIZABLE (SSI) tut
   İkinci tranzaksiya birincinin commit-ini **gözləyir**, sonra yeni dəyəri oxuyur, ona görə nəticə düzgün +200 olur və xəta yoxdur.
   Konflikt tez-tez olanda etibarlıdır, amma sorğular növbəyə düzülür, kilid uzun saxlanılarsa performans düşür və deadlock riski var.
 - Üçüncü yol: atomik update, məs. `UPDATE Employee e SET e.salary = e.salary + :amount WHERE e.id = :id`. Hesablamanı baza özü edir, oxu-yaz arası boşluq olmur.
+
+## Stateful JWT – blacklist cache (bonus)
+
+`JwtAuthenticationFilter` hər qorunan sorğuda `TokenBlacklistService.isBlacklisted(jti)` çağırır. Hər dəfə bazaya
+getməmək üçün nəticə Caffeine cache-də **1 dəqiqə** saxlanır. Token blacklist-ə düşəndə (`blacklist(...)`) həmin
+jti üçün cache-ə dərhal `true` yazılır, ona görə bu nüsxədə logout gözləmədən təsir edir.
+
+**Niyə "blacklist-də yoxdur" (`false`) nəticəsini uzun müddət cache-ləmək təhlükəlidir?**
+
+- `true` nəticəsi heç vaxt köhnəlmir: ləğv edilmiş token bir daha etibarlı olmur.
+- `false` isə istənilən an köhnələ bilər. Tətbiqin bir neçə nüsxəsi eyni bazaya qoşulubsa, logout (və ya şifrə
+  dəyişmə, admin-in hesabı söndürməsi) başqa nüsxədə olur və bu nüsxənin cache-i bundan xəbər tutmur. Cache-də
+  `false` qaldıqca ləğv edilmiş token burada işləməyə davam edir.
+- Yəni cache TTL-i "logout-dan sonra token ən çox nə qədər işləyə bilər" müddətidir. TTL uzun olsa (məs. 15 dəqiqə),
+  stateful JWT-nin bütün mənası itər – logout-dan sonra token access tokenin bütün ömrü boyu işləyə bilər.
+  Ona görə TTL qısa (1 dəqiqə) seçilib: bazaya sorğu sayı azalır, risk pəncərəsi isə kiçik qalır.

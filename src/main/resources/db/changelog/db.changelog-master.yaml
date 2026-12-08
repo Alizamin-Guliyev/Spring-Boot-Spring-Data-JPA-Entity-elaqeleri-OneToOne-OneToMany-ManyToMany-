@@ -16,4 +16,8 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/008-create-accounts.yaml
   - include:
+      file: db/changelog/changes/009-create-auth-tokens.yaml
+  - include:
+      file: db/changelog/changes/010-create-token-blacklist.yaml
+  - include:
       file: db/changelog/changes/100-seed-data.yaml
