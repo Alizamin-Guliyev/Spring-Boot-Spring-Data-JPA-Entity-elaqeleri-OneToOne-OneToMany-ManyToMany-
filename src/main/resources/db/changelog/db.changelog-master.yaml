@@ -20,4 +20,6 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/010-create-token-blacklist.yaml
   - include:
+      file: db/changelog/changes/011-add-account-lock.yaml
+  - include:
       file: db/changelog/changes/100-seed-data.yaml
