@@ -13,6 +13,8 @@ plugins {
     id 'org.springframework.boot' version '4.1.2'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'org.liquibase.gradle' version '3.1.1'
+    // Unit test coverage hesabatı (yalnız service paketi)
+    id 'jacoco'
 }
 
 group = 'org.example'
@@ -80,4 +82,37 @@ liquibase {
 
 tasks.named('test') {
     useJUnitPlatform()
+    finalizedBy 'jacocoTestReport'
+}
+
+// Coverage yalnız service paketi üçün ölçülür: build/reports/jacoco/test/html/index.html
+def serviceClasses = { dirs ->
+    files(dirs.collect { fileTree(dir: it, include: 'az/iktex/organization/structure/testders/service/**') })
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn 'test'
+    classDirectories.setFrom(serviceClasses(sourceSets.main.output.classesDirs.files))
+    reports {
+        html.required = true
+        xml.required = false
+    }
+}
+
+// ./gradlew jacocoTestCoverageVerification – service paketində line və branch coverage 100%-dən azdırsa build düşür
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn 'test'
+    classDirectories.setFrom(serviceClasses(sourceSets.main.output.classesDirs.files))
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 1.0
+            }
+            limit {
+                counter = 'BRANCH'
+                minimum = 1.0
+            }
+        }
+    }
 }
