@@ -22,4 +22,9 @@ public record RegisterRequest(
         @StrongPassword
         String password
 ) {
+
+    @Override
+    public String toString() {
+        return "RegisterRequest[username=" + username + ", email=" + email + ", password=***]";
+    }
 }
