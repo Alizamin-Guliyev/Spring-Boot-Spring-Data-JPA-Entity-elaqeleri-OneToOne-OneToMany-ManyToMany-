@@ -7,12 +7,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
@@ -34,6 +38,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     private final MessageSource messageSource;
+    private final LocaleResolver localeResolver;
 
     // NotFound, AlreadyExists, Business, InvalidRequest
     @ExceptionHandler(BaseException.class)
@@ -105,6 +110,30 @@ public class GlobalExceptionHandler {
         return build(request, ex, ErrorCode.TRANSACTION_REQUIRED, Map.of());
     }
 
+    // Login: istifadəçi tapılmadı və şifrə səhvdir – eyni cavab (user enumeration olmasın)
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_BAD_CREDENTIALS, Map.of());
+    }
+
+    // @PreAuthorize-dan gələn AuthorizationDeniedException da bura düşür (yoxsa 500 olardı)
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_ACCESS_DENIED, Map.of());
+    }
+
+    // Login: hesab söndürülüb
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabled(DisabledException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_ACCOUNT_DISABLED, Map.of());
+    }
+
+    // Login: hesab bloklanıb
+    @ExceptionHandler(LockedException.class)
+    public ResponseEntity<ErrorResponse> handleLocked(LockedException ex, HttpServletRequest request) {
+        return build(request, ex, ErrorCode.AUTH_ACCOUNT_LOCKED, Map.of());
+    }
+
     // Ən sonda: detallar yalnız loga, cavaba yox
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAny(Exception ex, HttpServletRequest request) {
@@ -117,7 +146,9 @@ public class GlobalExceptionHandler {
         HttpStatus status = errorCode.getStatus();
         logError(request, ex, errorCode, errors, args);
         String key = errorCode.getMessageKey();
-        String message = messageSource.getMessage(key, args, key, LocaleContextHolder.getLocale());
+        // Filter-dən gələn xətada DispatcherServlet hələ işləməyib və LocaleContextHolder boşdur,
+        // ona görə dil birbaşa localeResolver-dən götürülür (?lang=rus 401 cavabında da işləyir)
+        String message = messageSource.getMessage(key, args, key, localeResolver.resolveLocale(request));
         return ResponseEntity.status(status).body(new ErrorResponse(status.value(), errorCode.getCode(),
                 message, errors, MDC.get("traceId"), LocalDateTime.now()));
     }
